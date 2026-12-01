@@ -5,7 +5,7 @@
 
 ## Contexte
 
-Les automatismes (« si présence devant la borne alors compte à rebours », « si la télécommande passe en veille alors éteindre la lumière de la borne ») doivent être modifiables depuis le back-office sans redéployer. Le format des règles est fixé par l'ADR 0002. Le sujet demande des tests du moteur.
+Les automatismes (« si on appuie sur le bouton alors compte à rebours et lumière », « si la lumière reste allumée la nuit alors prévenir l'hôte ») doivent être modifiables depuis le back-office sans redéployer. Le format des règles est fixé par l'ADR 0002. Le sujet demande des tests du moteur.
 
 ## Décision
 
@@ -16,7 +16,7 @@ Les automatismes (« si présence devant la borne alors compte à rebours », «
 - **`schedule`** : fenêtre `after`–`before` en heure de Paris (`Europe/Paris`), bornes optionnelles, fenêtre de nuit si `after > before`. Évaluée au moment du déclenchement : un front hors fenêtre est ignoré.
 - **Comparaisons** : `eq`/`neq` selon le type de la valeur attendue (binaire souple : `true`, `"ON"`, `1` sont équivalents ; textes sans casse) ; `gt`/`lt` seulement sur des nombres.
 - **Actions** : `notify` → Expo Push (`https://exp.host/--/api/v2/push/send`) vers les jetons des comptes `admin` et `host`, plus une entrée `rule` au journal ; `command` → `terminal.command` au terminal (sans attendre le retour) ; `booth` → `booth.countdown|sleep|wake` aux bornes connectées.
-- Les événements rejoués par la file du Pi et datés de plus de 2 minutes sont enregistrés mais ne déclenchent pas de règle (éviter un compte à rebours pour une présence passée). Un appareil désactivé ne déclenche pas de règle.
+- Les événements rejoués par la file du Pi et datés de plus de 2 minutes sont enregistrés mais ne déclenchent pas de règle (éviter un compte à rebours pour un appui ancien). Un appareil désactivé ne déclenche pas de règle.
 
 ## Conséquences
 
