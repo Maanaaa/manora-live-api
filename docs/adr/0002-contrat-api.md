@@ -125,6 +125,7 @@ Photo = { id, url, thumbUrl, pageUrl, source: 'booth' | 'guest', authorName: str
 | GET | `/p/:id` | Page de récupération d'une photo (`pageUrl`), encodée dans le QR de fin de photo | public |
 | GET | `/g/:code` | Galerie en direct de l'événement : photos en temps réel, ajout de photos ; elle utilise `POST /auth/guest`, `GET /photos`, `/ws` et `POST /photos` | public |
 | GET | `/booth/event` | `{ id, name, code, galleryUrl }` de l'événement en cours, pour le QR de la galerie sur l'accueil de la borne | booth |
+| POST | `/booth/countdown` | Décompte lancé sur la tablette (toucher, main levée). La borne devient l'appareil « Borne Manora Live » (capacité binaire `countdown`, vrai puis faux) : ses règles peuvent allumer la prise. Réponse : `Device` | booth |
 
 ### Clés d'API des bornes
 

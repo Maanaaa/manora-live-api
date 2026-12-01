@@ -6,7 +6,7 @@ import { toIso } from '../db.ts';
 import { notFound } from '../errors.ts';
 import { arrayOf, errorResponses, ref, secured } from '../schemas.ts';
 import { getDevice, listDevices, toTerminal } from '../store.ts';
-import type { Value } from '../types.ts';
+import type { Principal, Value } from '../types.ts';
 
 const idParams = { type: 'object', required: ['id'], properties: { id: { type: 'string' } } };
 const RANGES: Record<string, number> = { '24h': 86_400_000, '7d': 7 * 86_400_000 };
@@ -136,5 +136,22 @@ export function fleetRoutes(app: FastifyInstance, { db, fleet }: Ctx) {
       },
     },
     async (request) => fleet.sendCommand(request.params.id, request.body.capability, request.body.value, true),
+  );
+
+  app.post(
+    '/booth/countdown',
+    {
+      preHandler: requireRole('booth'),
+      schema: {
+        tags: ['Parc'],
+        summary: 'Décompte lancé sur la borne (toucher, main levée) : déclenche les règles de l’appareil « Borne »',
+        security: secured,
+        response: { 200: ref('Device'), ...errorResponses },
+      },
+    },
+    async (request) => {
+      const booth = request.principal as Extract<Principal, { role: 'booth' }>;
+      return fleet.boothCountdown(booth.id, booth.name);
+    },
   );
 }
