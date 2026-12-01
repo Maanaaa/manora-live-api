@@ -175,6 +175,33 @@ export class Fleet {
     return accepted;
   }
 
+  // ---------- Borne ----------
+
+  /**
+   * `POST /booth/countdown` : la tablette signale un décompte lancé sur place (toucher, main levée).
+   * La borne devient un appareil virtuel (capacité binaire `countdown`) rattaché au terminal :
+   * une règle du back-office peut alors réagir, par exemple allumer la prise.
+   * `countdown` passe à vrai puis aussitôt à faux, pour réarmer la règle au décompte suivant.
+   */
+  boothCountdown(boothId: string, boothName: string): Device {
+    const terminal = this.db.prepare('SELECT id FROM terminals ORDER BY rowid LIMIT 1').get();
+    if (!terminal) throw new HttpError(409, 'Aucun terminal : la borne ne peut pas être rattachée.');
+    const terminalId = String(terminal.id);
+    const ieee = `booth-${boothId}`;
+    if (!this.db.prepare('SELECT id FROM devices WHERE ieee = ?').get(ieee)) {
+      this.syncDevices(terminalId, [
+        { ieee, model: 'Borne Manora Live', description: boothName, capabilities: [{ name: 'countdown', type: 'binary', access: 'read' }] },
+      ]);
+    }
+    const now = this.now().getTime();
+    this.ingest(terminalId, [
+      { terminal: terminalId, device: ieee, readings: { countdown: true }, ts: toIso(new Date(now)) },
+      { terminal: terminalId, device: ieee, readings: { countdown: false }, ts: toIso(new Date(now + 1)) },
+    ]);
+    const row = this.db.prepare('SELECT id FROM devices WHERE ieee = ?').get(ieee);
+    return getDevice(this.db, String(row!.id)) as Device;
+  }
+
   // ---------- Commandes ----------
 
   private resolveWaiters(deviceId: string, capabilities: string[]) {

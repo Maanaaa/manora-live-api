@@ -169,4 +169,27 @@ describe('passerelle du terminal', () => {
     assert.equal((await call('POST', '/rules', adminToken, { ...body, schedule: { after: '25:00' } })).statusCode, 400);
     assert.equal((await call('DELETE', `/rules/${created.json().id}`, adminToken)).statusCode, 204);
   });
+
+  it('un décompte de la borne en fait un appareil et déclenche ses règles', async () => {
+    const { key } = (await call('POST', '/api-keys', adminToken, { name: 'Borne décompte' })).json();
+    const first = await call('POST', '/booth/countdown', key);
+    assert.equal(first.statusCode, 200);
+    const booth = first.json();
+    assert.equal(booth.model, 'Borne Manora Live');
+    assert.equal(booth.name, 'Borne décompte');
+    assert.deepEqual(booth.capabilities.map((c: { name: string; type: string }) => [c.name, c.type]), [['countdown', 'binary']]);
+    assert.equal(booth.state.countdown, false, 'réarmé aussitôt');
+
+    const rule = await call('POST', '/rules', adminToken, {
+      name: 'Lumière à chaque photo',
+      trigger: { deviceId: booth.id, capability: 'countdown', operator: 'eq', value: true },
+      actions: [{ type: 'notify', message: 'Photo en cours' }],
+    });
+    assert.equal(rule.statusCode, 200);
+    for (let i = 0; i < 2; i += 1) assert.equal((await call('POST', '/booth/countdown', key)).statusCode, 200);
+    const journal = (await call('GET', '/events', adminToken)).json();
+    const fired = (Array.isArray(journal) ? journal : journal.items).filter((e: { message: string }) => e.message.includes('Lumière à chaque photo'));
+    assert.equal(fired.length, 2, 'la règle part à chaque décompte');
+    assert.equal((await call('POST', '/booth/countdown', adminToken)).statusCode, 403);
+  });
 });
