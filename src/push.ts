@@ -44,5 +44,5 @@ export function forgetTokens(db: Db, tokens: string[] | void) {
 export async function notifyStaff(db: Db, send: PushSender, body: string) {
   const tokens = db.prepare("SELECT token FROM push_tokens WHERE owner_role IN ('admin', 'host')").all();
   if (!tokens.length) return;
-  forgetTokens(db, await send(tokens.map((t) => ({ to: String(t.token), title: 'Manora Live', body }))));
+  forgetTokens(db, await send(tokens.map((t) => ({ to: String(t.token), title: 'Manora Live', body, data: { url: '/sensors' } }))));
 }

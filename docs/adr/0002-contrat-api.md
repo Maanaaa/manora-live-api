@@ -139,6 +139,7 @@ Photo = { id, url, thumbUrl, pageUrl, source: 'booth' | 'guest', authorName: str
 | Méthode | Route | Corps | Accès |
 | --- | --- | --- | --- |
 | POST | `/push-tokens` | `{ token }` (jeton Expo Push) | connecté |
+| DELETE | `/push-tokens` | `{ token }` : désinscription à la déconnexion | connecté (son propre jeton) |
 
 ### Temps réel
 

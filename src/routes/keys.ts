@@ -72,4 +72,21 @@ export function keysRoutes(app: FastifyInstance, { db }: Ctx) {
       return reply.code(204).send();
     },
   );
+
+  app.delete<{ Body: { token: string } }>(
+    '/push-tokens',
+    {
+      preHandler: requireRole('admin', 'host', 'guest'),
+      schema: {
+        tags: ['Notifications'],
+        summary: 'Désinscrire un jeton Expo Push (déconnexion)',
+        security: secured,
+        body: { type: 'object', required: ['token'], properties: { token: { type: 'string', minLength: 1 } } },
+      },
+    },
+    async (request, reply) => {
+      db.prepare('DELETE FROM push_tokens WHERE token = ? AND owner_id = ?').run(request.body.token, request.principal!.id);
+      return reply.code(204).send();
+    },
+  );
 }
