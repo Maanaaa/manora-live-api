@@ -98,7 +98,7 @@ jobs:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - if: env.SONAR_TOKEN == ''
-        run: echo "::warning::SONAR_TOKEN absent : analyse SonarCloud non lancée"
+        run: 'echo "::warning::SONAR_TOKEN absent, analyse SonarCloud non lancée"'
       - uses: actions/checkout@v4
         if: env.SONAR_TOKEN != ''
         with:
