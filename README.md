@@ -6,6 +6,8 @@ API REST et temps réel de Manora Live, la borne photo connectée de Manora. Ell
 - Documentation interactive (Swagger UI) : `/docs` — en production <https://api.live.manora-photo.fr/docs>, spécification OpenAPI sur `/docs/json`
 - Temps réel : WebSocket `/ws?token=<jeton>`
 - Décisions d'architecture : [docs/adr/](docs/adr/README.md)
+- Scénarios de panne (côté passerelle, avec les réactions de l'API) : [terminal/docs/scenarios-de-panne.md](https://github.com/Maanaaa/manora-live-terminal/blob/main/docs/scenarios-de-panne.md)
+- Journal de bord du projet : [docs/journal-de-bord.md](docs/journal-de-bord.md)
 
 Stack : Node 24, TypeScript, Fastify, SQLite (`node:sqlite`), sharp.
 
@@ -83,3 +85,7 @@ L'amorçage ne modifie jamais un élément existant : pour changer le mot de pas
 | `guest` | JWT (`/auth/guest` avec le code de l'événement) | Galerie de son événement |
 | `booth` | Clé d'API créée dans le back-office | Envoi de photos, messages `booth.*` |
 | terminal | Clé `TERMINAL_KEY` | Routes `/terminal/*`, commandes par WebSocket |
+
+## Usage de l'IA
+
+Claude Code (Anthropic) a servi d'assistant de développement et de rédaction sur ce dépôt. Les décisions, les choix techniques et la validation du code et des documents sont ceux de l'auteur. Aucun secret (clé d'API, mot de passe, jeton) n'a été communiqué à l'outil.
