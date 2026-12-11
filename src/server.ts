@@ -1,5 +1,7 @@
 // Point d'entrée : amorçage, tâches périodiques et écoute HTTP.
 
+import './instrument.ts';
+
 import { buildApp } from './app.ts';
 import { bootstrap } from './bootstrap.ts';
 import { loadConfig } from './config.ts';

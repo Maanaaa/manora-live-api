@@ -6,6 +6,7 @@ import multipart from '@fastify/multipart';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import websocket from '@fastify/websocket';
+import * as Sentry from '@sentry/node';
 import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
 
 import { authenticate, bearer } from './auth.ts';
@@ -62,17 +63,22 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
   const photoNotifier = new PhotoNotifier({
     db,
     send: options.push ?? expoPush,
-    onError: (err) => app.log.error(err, 'Échec de la notification « nouvelles photos »'),
+    onError: (err) => {
+      app.log.error(err, 'Échec de la notification « nouvelles photos »');
+      Sentry.captureException(err);
+    },
   });
   app.addHook('onClose', async () => photoNotifier.stop());
   const ctx: Ctx = { config, db, hub, fleet, photoNotifier };
 
+  Sentry.setupFastifyErrorHandler(app);
   app.setErrorHandler((error: FastifyError, request, reply) => {
     if (error.validation) return reply.code(400).send({ error: `Requête invalide : ${error.message}` });
     const status = error.statusCode ?? 500;
     if (error instanceof HttpError) return reply.code(status).send({ error: error.message });
     if (status >= 500) {
       request.log.error(error);
+      Sentry.captureException(error);
       return reply.code(500).send({ error: 'Erreur interne du serveur.' });
     }
     return reply.code(status).send({ error: GENERIC_ERRORS[status] ?? 'Requête refusée.' });

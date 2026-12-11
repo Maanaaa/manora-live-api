@@ -23,6 +23,8 @@ services:
       - TERMINAL_KEY=${TERMINAL_KEY}
       - EVENT_NAME=${EVENT_NAME}
       - EVENT_CODE=${EVENT_CODE}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-}
     volumes:
       - manora-live-data:/data
 
